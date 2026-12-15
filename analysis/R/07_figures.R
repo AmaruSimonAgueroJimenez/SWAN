@@ -6,6 +6,8 @@
 #   Fig2  the association and its dependence on the covariates: (A) adjusted mean muscle mass across SHBG,
 #         (B) estimate when one covariate is removed, (C) estimate with other measures of body size
 #   Fig2_overview  panel A of Fig2 alone (used in the report)
+#   Fig2_content_names, S3_Fig_content_names  Fig2 and S3_Fig with the model of the first submission named by
+#         its content (CFG$model_names); these are the figures of the Climacteric version
 #   S1_Fig  skeletal muscle mass and SHBG by menopausal status
 #   S2_Fig  diagnostics of the primary model
 #   S3_Fig  shape of the SHBG association (term of the model versus spline)
@@ -178,14 +180,20 @@ rows_cov <- c(
   B5 = "Without menopausal status", B6 = "Without the five hormones", B7 = "Without activity limitation",
   B8 = "Without exercise",
   C1 = "BMI in place of height and waist", C2 = "Weight in place of waist", C3 = "Fat mass in place of waist",
-  C4 = "+ percent body fat", C5 = "+ BMI", C6 = "+ fat mass", C7 = "Covariates of the initial model")
+  C4 = "+ percent body fat", C5 = "+ BMI", C6 = "+ fat mass", C7 = CFG$model_names$history$fig2_row)
+# the name used by default in the figure is the name of this model in the sensitivity table
+stopifnot(identical(unname(rows_cov[["C7"]]), sens$sens$specification[sens$sens$id == "C7"]))
 groups_cov <- list(
   "B. One covariate removed from the primary model" = c("A5", paste0("B", 1:8)),
   "C. Body size measured in other ways"             = paste0("C", 1:7))
-fig2 <- curve_panel("A. Adjusted mean skeletal muscle mass across SHBG") /
-  forest(rows_cov, groups_cov, xlim = c(-4.75, 1), xbreaks = seq(-4, 1, 1), ref = primary_pct) +
-  plot_layout(heights = c(1.9, 5.1))
-save_fig(fig2, "Fig2", 7.2, 7.6)
+# drawn once with each name of the model of the first submission; only the label of row C7 differs
+for (nm in CFG$model_names) {
+  rows_named <- rows_cov; rows_named[["C7"]] <- nm$fig2_row
+  fig2 <- curve_panel("A. Adjusted mean skeletal muscle mass across SHBG") /
+    forest(rows_named, groups_cov, xlim = c(-4.75, 1), xbreaks = seq(-4, 1, 1), ref = primary_pct) +
+    plot_layout(heights = c(1.9, 5.1))
+  save_fig(fig2, paste0("Fig2", nm$suffix), 7.2, 7.6)
+}
 
 # the curves alone, for the report
 save_fig(curve_panel(), "Fig2_overview", 5.6, 3.3)
@@ -269,17 +277,20 @@ shape_curve <- function(m_term, m_spl, term_label, label) {
 lab_p <- "Primary model"; lab_s <- "Covariates of the initial model"
 sc <- rbind(shape_curve(pm$model, sens$m_spline, "Term of the model", lab_p),
             shape_curve(pm$submitted, sens$m_spline_sub, "Term of the model", lab_s))
-sc$model <- factor(sc$model, levels = c(lab_p, lab_s),
-                   labels = c("A. Primary model: log2(SHBG)", "B. Initial model: SHBG, linear"))
-s3 <- ggplot(sc, aes(shbg, ratio, linetype = term, colour = term)) +
-  geom_hline(yintercept = 1, colour = INK2, linewidth = 0.3) +
-  geom_line(linewidth = 0.8) + facet_wrap(~model) +
-  scale_colour_manual(values = c("Term of the model" = COL_PRIMARY, "Natural cubic spline (3 df)" = COL_BODY)) +
-  scale_linetype_manual(values = c("Term of the model" = "solid", "Natural cubic spline (3 df)" = "longdash")) +
-  labs(x = "SHBG (nmol/L)", y = "Ratio of mean skeletal muscle mass\n(reference: median SHBG)", colour = NULL, linetype = NULL) +
-  theme_fig(8.5) + theme(legend.position = "bottom", strip.text = element_text(face = "bold", hjust = 0, colour = INK),
-                         legend.key.width = unit(26, "pt"))
-save_fig(s3, "S3_Fig", 7.2, 3.6)
+# drawn once with each name of the model of the first submission; only the title of panel B differs
+for (nm in CFG$model_names) {
+  d3 <- sc
+  d3$model <- factor(d3$model, levels = c(lab_p, lab_s), labels = c("A. Primary model: log2(SHBG)", nm$s3_panel))
+  s3 <- ggplot(d3, aes(shbg, ratio, linetype = term, colour = term)) +
+    geom_hline(yintercept = 1, colour = INK2, linewidth = 0.3) +
+    geom_line(linewidth = 0.8) + facet_wrap(~model) +
+    scale_colour_manual(values = c("Term of the model" = COL_PRIMARY, "Natural cubic spline (3 df)" = COL_BODY)) +
+    scale_linetype_manual(values = c("Term of the model" = "solid", "Natural cubic spline (3 df)" = "longdash")) +
+    labs(x = "SHBG (nmol/L)", y = "Ratio of mean skeletal muscle mass\n(reference: median SHBG)", colour = NULL, linetype = NULL) +
+    theme_fig(8.5) + theme(legend.position = "bottom", strip.text = element_text(face = "bold", hjust = 0, colour = INK),
+                           legend.key.width = unit(26, "pt"))
+  save_fig(s3, paste0("S3_Fig", nm$suffix), 7.2, 3.6)
+}
 
 # numbers used in the figure legends
 saveRDS(list(fig1_range = rng, curves = cu), file.path(CFG$out_dir, "data", "figures.rds"))

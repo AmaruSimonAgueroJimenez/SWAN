@@ -48,6 +48,21 @@ CFG <- list(
   ref_exercise = "No",
   ref_race     = "White",
 
+  # ---- names of the model of the first submission ---------------------------------
+  # The model with percent body fat from impedance as the only measure of body size
+  # (hormones untransformed; no race/ethnicity, height or waist circumference) has two
+  # names. The tables, the report and the PLOS ONE version name it by its history
+  # ("initial model"). The Climacteric version names it by its content ("model adjusted
+  # for percent body fat only"). Fig2 and S3_Fig, the two figures that carry the name,
+  # are drawn once with each set of names; the files of the second set end in
+  # "_content_names". No number depends on these names.
+  model_names = list(
+    history = list(suffix = "", fig2_row = "Covariates of the initial model",
+                   s3_panel = "B. Initial model: SHBG, linear"),
+    content = list(suffix = "_content_names", fig2_row = "Adjusted for percent body fat only",
+                   s3_panel = "B. Percent body fat only: SHBG, linear")
+  ),
+
   # ---- regression tests -------------------------------------------------------
   # Primary model (revised in November 2026): gamma log-link model of skeletal
   # muscle mass on log2(SHBG), adjusted for age, height, waist circumference,

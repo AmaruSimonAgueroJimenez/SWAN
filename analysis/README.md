@@ -61,6 +61,11 @@ regression tests fails:
   its first panel alone, used in the report. `S4_Fig` shows sequential
   adjustment, scaling, specifications and restricted samples. `Fig1` and `Fig2`
   are copied to `docs/figures/` by `docs/render_report.sh`.
+  `Fig2_content_names` and `S3_Fig_content_names` are `Fig2` and `S3_Fig` with
+  the model of the first submission named by its content ("adjusted for percent
+  body fat only") instead of its history ("initial model"); the two names are
+  set in `model_names` in `config.R`, the data and the estimates are the same,
+  and these are the files used by the Climacteric version of the manuscript.
 - `output/results.json`: the numbers quoted in the manuscript.
 - `output/session_info.txt`: R and package versions.
 - `output/data/`: individual-level derived data, not under version control.

@@ -59,3 +59,6 @@ analysis/output/data/
 
 # Files superseded by the pipeline, to be deleted by hand
 _to_delete/
+
+# Unpublished manuscript versions, with the scripts that hold their text (working folder only)
+manuscripts/
